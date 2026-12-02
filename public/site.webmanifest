@@ -1,0 +1,12 @@
+{
+  "name": "The Closing Company",
+  "short_name": "Closing Co.",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#0B1D2E",
+  "background_color": "#F7F5F0",
+  "display": "standalone",
+  "start_url": "/"
+}

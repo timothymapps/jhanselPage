@@ -1,38 +1,84 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# The Closing Company
 
-## Getting Started
+Marketing site for The Closing Company — a San Juan, Puerto Rico law practice
+devoted to real estate transactions. Single page, statically generated.
 
-First, run the development server:
+Live at <https://theclosingcompany.legal>.
+
+## Stack
+
+- **Next.js 15** (pages router) with React 19 and TypeScript
+- **Tailwind CSS** for styling, with the design tokens in `tailwind.config.js`
+- **EmailJS** for the contact form — no backend, no database
+- **sharp** for the build-time image pipeline
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+| Script                    | What it does                                |
+| ------------------------- | ------------------------------------------- |
+| `npm run dev`             | Development server                          |
+| `npm run build`           | Production build                            |
+| `npm run lint`            | ESLint via `next lint`                      |
+| `npm run format`          | Prettier over the repo                      |
+| `npm run optimize:images` | Rebuild the portraits, OG card and icon set |
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+## Editing the content
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+Almost all copy lives in two files, so text changes need no component edits:
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+- **`src/content/site.ts`** — firm name, address, email, phone, social links,
+  hero copy, the attorney section, the process steps and the legal disclaimer.
+- **`src/content/services.ts`** — the six closing services, their descriptions
+  and icons. This list also feeds the contact form's category dropdown and the
+  `knowsAbout` field in the page's structured data.
 
-## Learn More
+Two fields are intentionally left blank and hide their own UI until filled in:
 
-To learn more about Next.js, take a look at the following resources:
+- `site.phone` — set it and the number appears automatically in the header,
+  hero, contact list, footer and structured data.
+- `site.hours` — set it and an Hours row appears in the contact list.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`attorney.name` is currently just `Jhansel`; replace it with the full name as
+it should appear publicly and it updates the photo caption and both image
+alt texts.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Images
 
-## Deploy on Vercel
+The source portraits in `public/images/jhanselProfile1` are 2736×4104 camera
+files of 3–5 MB each and are never served directly. `npm run optimize:images`
+crops and converts them into `public/images/optimized`, and also builds
+`og.jpg`, `icon.svg`, `favicon.ico`, `apple-touch-icon.png` and `icon-512.png`
+from the keyhole mark. Re-run it after swapping a source photo; the crop
+offsets are the `top` values in `scripts/optimize-images.mjs`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contact form
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The form posts straight to EmailJS from the browser. It needs three values:
+
+```
+NEXT_PUBLIC_SERVICE_ID
+NEXT_PUBLIC_TEMPLATE_ID
+NEXT_PUBLIC_PUBLIC_ID
+```
+
+They live in `.env` (committed) and are documented in `.env.example`. All three
+are inlined into the client bundle at build time and are public by design —
+EmailJS expects the browser to hold them. The account's **private** key is a
+real secret, is not used here, and must never be added as a `NEXT_PUBLIC_`
+variable.
+
+If any of the three is missing the form does not fail silently: it skips the
+network call and shows a message pointing visitors at the firm's email address.
+
+## Deployment
+
+Deployed on Vercel from `main`. `engines.node` in `package.json` is set to
+`>=22.0.0`, which is what Vercel reads to pick a build runtime — it overrides
+whatever Node version the Vercel project settings have pinned.
